@@ -97,6 +97,6 @@ python3 scripts/rfa_context.py export --dir "$RFA_DIR" --limit 3
 - 🐛 **反馈 Bug / Report a Bug**：[新建 Bug Issue](https://github.com/rawmemory/record-for-agent-skill/issues/new?template=bug_report.yml)
 - 💡 **提功能建议 / Feature Idea**：[新建功能建议](https://github.com/rawmemory/record-for-agent-skill/issues/new?template=feature_request.yml)
 - 💬 **随手聊聊体验 / Discussions & Quick Feedback**：[GitHub Discussions](https://github.com/rawmemory/record-for-agent-skill/discussions) · [一句话快速反馈](https://github.com/rawmemory/record-for-agent-skill/issues/new?template=feedback.yml)
-- 📧 **邮件直联 / Direct Support**：[recordforagent@gmail.com](mailto:recordforagent@gmail.com) · [帮助与隐私政策](https://record-for-agent.benzemazdz99.chatgpt.site/support/)
+- 📧 **邮件直联 / Direct Support**：[hi@rawmemory.app](mailto:hi@rawmemory.app) · [Raw Memory 官网](https://rawmemory.app) · [隐私政策](https://rawmemory.app/privacy)
 
 > 🔒 **隐私提示**：反馈问题时请勿上传真实个人录音或云盘凭据；如需附带排查信息，可在 iPhone App「设置 → 日志与诊断」一键导出脱敏诊断信息。
