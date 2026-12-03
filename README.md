@@ -26,7 +26,9 @@
 - **原语言转写**：`sherpa-onnx` + `SenseVoice-Small (int8)` + `Silero-VAD`（原生支持中/英/日/粤/韩及中英混说，不擅自翻译，透出 `<|BGM|>` 等事件标签）
 - **声纹特征提取**：`3dspeaker_speech_eres2net_base_sv_zh-cn_3dspeaker_16k.onnx`（~39.6 MB，**零 HF Token**）
 
-### 快速上手
+### 快速上手（无需安装 Mac 伴侣）
+
+在 iPhone 版 **Record for Agent** 开启 **iCloud 云盘** 后，录音会以 96 kbps `.m4a` + `.json` 直接同步到访达 **「iCloud 云盘 → Record for Agent → Recordings/YYYY-MM-DD/」**（同样兼容 Google Drive 与 WebDAV 目录）。
 
 ```bash
 git clone https://github.com/rawmemory/record-for-agent-skill.git
@@ -34,14 +36,16 @@ cd record-for-agent-skill
 python3 -m venv .venv && source .venv/bin/activate
 pip install -e .
 
-# 1. 自检云盘/本地收件箱连接状态与全量覆盖范围
-python3 scripts/rfa_context.py check --dir ~/.local/share/context-hub-v2/inbox/audio
+# 1. 自检同步目录连接状态与全量覆盖范围（默认自动发现 iCloud 云盘目录；若用 Google Drive / WebDAV，请直接传 --dir）
+python3 scripts/rfa_context.py check
+# 将 check 返回的 scanned_dirs 固定到后续所有读盘命令，避免会话中途同步状态变化切换目录
+RFA_DIR="<check 输出中的 scanned_dirs[0]>"
 
 # 2. 一次性下载离线转写 + 声纹模型（~203 MB，来自 k2-fsa/sherpa-onnx 官方 Release）
 python3 scripts/rfa_context.py setup
 
 # 3. 离线原语言转写 + 3D-Speaker 声纹聚类（原文件只读，结果缓存于 ~/.cache/record-for-agent/）
-python3 scripts/rfa_context.py transcribe --dir ~/.local/share/context-hub-v2/inbox/audio --limit 3
+python3 scripts/rfa_context.py transcribe --dir "$RFA_DIR" --limit 3
 
 # 4. LLM 结合语境判断真实人数 K 后，毫秒级重聚类（无需重跑转写）
 python3 scripts/rfa_context.py recluster --group <GROUP_ID_PREFIX> --num-speakers 2
@@ -50,7 +54,7 @@ python3 scripts/rfa_context.py recluster --group <GROUP_ID_PREFIX> --num-speaker
 python3 scripts/rfa_context.py enroll --group <GROUP_ID_PREFIX> --speaker "Speaker A" --name "我"
 
 # 6. 导出含重点标星、心率基线与说话人标签的 Markdown
-python3 scripts/rfa_context.py export --dir ~/.local/share/context-hub-v2/inbox/audio --limit 3
+python3 scripts/rfa_context.py export --dir "$RFA_DIR" --limit 3
 ```
 
 ---
@@ -64,7 +68,9 @@ A lightweight, zero-API, zero-HF-token Agent Skill (`SKILL.md` + Python CLI) for
 - **Semantic factor**: The Agent reads conversational context (Q&A turns, direct address, monologue vs debate) to estimate speaker count `K`, runs instant sub-second `recluster --num-speakers K` on cached embeddings whenever needed, and fuses voiceprint scores with dialogue cues.
 - **Read-only on source files**: Original sync directories are never modified.
 
-### Usage
+### Usage (No Mac Companion Required)
+
+Turn on **iCloud Drive** in **Record for Agent** on iPhone and your 96 kbps `.m4a` + `.json` recordings appear directly in **Finder → iCloud Drive → Record for Agent → Recordings/YYYY-MM-DD/** (also supports **Google Drive** and **WebDAV** folders via `--dir`).
 
 ```bash
 git clone https://github.com/rawmemory/record-for-agent-skill.git
@@ -72,12 +78,14 @@ cd record-for-agent-skill
 python3 -m venv .venv && source .venv/bin/activate
 pip install -e .
 
-python3 scripts/rfa_context.py check --dir ~/.local/share/context-hub-v2/inbox/audio
+# Auto-discovers Finder -> iCloud Drive -> Record for Agent; pin check's scanned_dirs via --dir for subsequent reads
+python3 scripts/rfa_context.py check
+RFA_DIR="<scanned_dirs[0] from check output>"
 python3 scripts/rfa_context.py setup
-python3 scripts/rfa_context.py transcribe --dir ~/.local/share/context-hub-v2/inbox/audio --limit 3
+python3 scripts/rfa_context.py transcribe --dir "$RFA_DIR" --limit 3
 python3 scripts/rfa_context.py recluster --group <GROUP_ID_PREFIX> --num-speakers 2
 python3 scripts/rfa_context.py enroll --group <GROUP_ID_PREFIX> --speaker "Speaker A" --name "Me"
-python3 scripts/rfa_context.py export --dir ~/.local/share/context-hub-v2/inbox/audio --limit 3
+python3 scripts/rfa_context.py export --dir "$RFA_DIR" --limit 3
 ```
 
 ---

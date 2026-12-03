@@ -10,17 +10,21 @@ Consume personal voice recordings and rich context metadata from **Record for Ag
 ## Workflow (Follow Strictly)
 
 ### 1. Connectivity & Location Preflight
-- Locate the user's configured sync directory (default Mac iCloud Companion inbox: `~/.local/share/context-hub-v2/inbox/audio/`, or their Google Drive / WebDAV / local folder).
-- Run `python3 scripts/rfa_context.py check --dir <DIR>` first.
-- Report exact segment count, recording sessions, date span, and coverage of transcripts/markers/biometrics.
-- **If the directory is missing, empty, or unreachable**: stop immediately and tell the user the exact step to reconnect (e.g. launch Mac Companion, enable iCloud / Google Drive / WebDAV sync, or grant directory access). Never guess or invent recordings.
+- Locate the user's configured sync directory:
+  - **Apple native iCloud Drive (default, zero Mac companion required)**: Finder `"iCloud Drive -> Record for Agent -> Recordings/"` (`~/Library/Mobile Documents/iCloud~dev~benzema~RecordForAgent~beta/Documents/Recordings/`, organized by `YYYY-MM-DD/` with `<time>_<seq>_<id>.m4a` + matching `.json`).
+  - Or their **Google Drive / WebDAV / local folder** via `--dir <DIR>`.
+- Run `python3 scripts/rfa_context.py check` first (auto-discovers the native iCloud Drive folder by default, falling back to the legacy Mac Companion inbox only when the native folder does not exist; pass `--dir <DIR>` explicitly for Google Drive / WebDAV / custom folders).
+  - For an **auto-discovered default scan**: once `check` succeeds, pin every subsequent source-reading command (`list`, `transcribe`, `export`) to the exact resolved `scanned_dirs` returned by `check` via `--dir <SCANNED_DIR>` so a mid-session iCloud sync-state change cannot silently switch libraries.
+  - For an **explicit multi-root scan** (`--dir A --dir B`): if any requested root appears in `missing_dirs` or `unreadable_dirs`, **never** drop that unavailable root—either stop until all unavailable roots are restored, or keep passing **every** explicitly requested root (using each available root's resolved `scanned_dirs` path plus every unavailable root) on later commands so the available subset is never mistaken for a complete library.
+- Report the discovered segment count, recording sessions, date span, coverage of transcripts/markers/biometrics, and `icloud_pending_download_stubs`. **If `inventory_complete: false`**: explicitly qualify that those counts, date span, and coverage cover only the readable local subset and that full-library totals are unknown until every issue is resolved—recommend downloading via Finder (or `brctl download` for iCloud Drive) when `icloud_pending_download_stubs > 0`, and reconnecting / granting access / inspecting failed files when `missing_dirs`, `unreadable_dirs`, or `unreadable_files` is non-empty.
+- **If the directory is missing, empty, or unreachable (including `unreadable_dirs` permission errors)**: stop immediately and tell the user the exact step to reconnect (e.g. grant macOS folder access, enable iCloud Drive sync in Record for Agent on iPhone, verify macOS iCloud Drive sign-in, or pass `--dir` for Google Drive / WebDAV). If the folder is visible but all files are cloud-only placeholders, direct the user to download them and rerun `check`. Never guess or invent recordings.
 
 ### 2. Full-Data Consumption & Original-Language Transcription
 - Consume **all** available data in scope: `.m4a`/`.caf` audio, existing transcripts (`transcript` field or `.txt`/`.json`), capture time + `timeZoneIdentifier`, capture `location`, user-starred highlight `markers` (always prioritize!), and 14-day Apple Health heart-rate/stress `biometrics` (use as emotional/arousal context only—never medical diagnosis).
 - Group continuous recordings by `recordingGroup.id` (`recordingGroupID`, legacy fallback `sessionID`), order by `sequence`, and deduplicate cross-cloud copies strictly by `id` + `sha256`.
 - **Transcription priority**:
   1. Reuse existing on-device/local transcripts first.
-  2. For untranscribed audio, run zero-API local ASR via `python3 scripts/rfa_context.py setup` (downloads ~203 MB official `sherpa-onnx` ONNX models once, zero API key / zero HF token) and `python3 scripts/rfa_context.py transcribe --dir <DIR>`.
+  2. For untranscribed audio, run zero-API local ASR via `python3 scripts/rfa_context.py setup` (downloads ~203 MB official `sherpa-onnx` ONNX models once, zero API key / zero HF token) and `python3 scripts/rfa_context.py transcribe --dir <SCANNED_DIR>` (using the `scanned_dirs` confirmed by `check`).
   3. **Preserve authentic spoken language** (including code-switching like Chinese+English and domain terms). Never auto-translate during transcription.
   4. Never upload raw audio to third-party cloud ASR APIs without explicit user approval.
 
@@ -52,15 +56,21 @@ Never rely on acoustics alone—always combine **two factors** to decide speaker
 
 ## Quick Commands
 
+### Default (Apple Native iCloud Drive — Auto-Discovered, Then Pinned)
+
 ```bash
-# 1. Preflight check & full library inventory
-python3 scripts/rfa_context.py check --dir ~/.local/share/context-hub-v2/inbox/audio
+# 1. Preflight check & full library inventory (auto-discovers Finder -> iCloud Drive -> Record for Agent)
+python3 scripts/rfa_context.py check
+
+# Pin all subsequent source-reading commands to the resolved `scanned_dirs` returned by `check`
+# (for explicit multi-root `--dir A --dir B` scans, never drop any root in `missing_dirs`/`unreadable_dirs`)
+RFA_DIR="<scanned_dirs[0] from check output>"
 
 # 2. One-time download of zero-API offline models (~203 MB total, no HF token)
 python3 scripts/rfa_context.py setup
 
-# 3. Transcribe + extract 3D-Speaker embeddings & cosine clustering
-python3 scripts/rfa_context.py transcribe --dir ~/.local/share/context-hub-v2/inbox/audio --date 2026-11-19
+# 3. Transcribe + extract 3D-Speaker embeddings & cosine clustering (pinned to preflight directory)
+python3 scripts/rfa_context.py transcribe --dir "$RFA_DIR" --date 2026-12-01
 
 # 4. Instant LLM-guided re-cluster (<0.1s, no re-transcription) when dialogue context indicates K speakers
 python3 scripts/rfa_context.py recluster --group 0bff4eb6 --num-speakers 2
@@ -69,5 +79,17 @@ python3 scripts/rfa_context.py recluster --group 0bff4eb6 --num-speakers 2
 python3 scripts/rfa_context.py enroll --group 0bff4eb6 --speaker "Speaker B" --name "我"
 
 # 6. Export rich Markdown (auto-applies enrolled voiceprint matches + optional overrides)
-python3 scripts/rfa_context.py export --dir ~/.local/share/context-hub-v2/inbox/audio --group 0bff4eb6
+python3 scripts/rfa_context.py export --dir "$RFA_DIR" --group 0bff4eb6
+```
+
+### Custom Folder (Google Drive / WebDAV / Local — Pass `--dir` Consistently)
+
+`--dir` is not persisted across commands; pass the same `--dir` to every source-reading command (`check`, `list`, `transcribe`, `export`):
+
+```bash
+RFA_DIR="/path/to/your/Recordings"
+python3 scripts/rfa_context.py check --dir "$RFA_DIR"
+python3 scripts/rfa_context.py setup
+python3 scripts/rfa_context.py transcribe --dir "$RFA_DIR" --date 2026-12-01
+python3 scripts/rfa_context.py export --dir "$RFA_DIR" --group 0bff4eb6
 ```
