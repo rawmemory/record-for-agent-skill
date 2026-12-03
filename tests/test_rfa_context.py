@@ -29416,7 +29416,12 @@ class RFAContextTests(unittest.TestCase):
             def _fake_stat(p, *args, **kwargs):
                 return zero_dir_st if str(p) in dir_paths else zero_file_st
 
-            with patch.object(os, "stat", side_effect=_fake_stat), patch.object(os, "lstat", side_effect=_fake_stat):
+            with (
+                patch.object(os, "stat", side_effect=_fake_stat),
+                patch.object(os, "lstat", side_effect=_fake_stat),
+                patch.object(Path, "stat", _fake_stat),
+                patch.object(Path, "lstat", _fake_stat),
+            ):
                 k1 = rfa._dir_entry_dedup_key(f1, case_insensitive=False)
                 k2 = rfa._dir_entry_dedup_key(f2, case_insensitive=False)
                 a1 = rfa._audio_entry_match_key(f1, case_insensitive=False)
