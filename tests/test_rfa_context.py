@@ -29576,8 +29576,8 @@ class RFAContextTests(unittest.TestCase):
                 allowed_audio_roots=[(str(root_res), None)],
             )
             with patch.object(os, "stat", side_effect=_stat_zero), patch.object(os, "lstat", side_effect=_lstat_zero):
-                res_a, err_a = rfa._resolve_verified_audio_read_target(seg_audio, wav, [(str(root_res), None)])
-                res_z, err_z = rfa._resolve_verified_zip_read_target(seg_zip, zp, [(str(root_res), None)])
+                res_a, err_a = rfa._resolve_verified_loose_audio_read_target(seg_audio, wav)
+                res_z, err_z = rfa._resolve_verified_zip_read_target(seg_zip, zp)
             self.assertEqual(res_a, wav_res)
             self.assertIsNone(err_a)
             self.assertEqual(res_z, zp_res)
@@ -29595,9 +29595,9 @@ class RFAContextTests(unittest.TestCase):
             gid = "93939393-0000-4000-8000-000000000002"
             sid0 = "93930010-0000-4000-8000-000000000010"
             sid1 = "93930011-0000-4000-8000-000000000011"
-            wav0 = root_a / "10-00-00_0_clip0.wav"
+            wav0 = root_a / "10-00-00_0_aa0000.wav"
             sha0, bc0 = _write_test_wav(wav0, 1.0)
-            (root_a / "10-00-00_0_clip0.json").write_text(
+            (root_a / "10-00-00_0_aa0000.json").write_text(
                 json.dumps({
                     "id": sid0, "recordingGroupID": gid, "sequence": 0,
                     "startedAt": 1796292000000, "endedAt": 1796292001000,
@@ -29605,11 +29605,11 @@ class RFAContextTests(unittest.TestCase):
                 }),
                 encoding="utf-8",
             )
-            wav1_a = root_a / "10-01-00_1_clip1.wav"
+            wav1_a = root_a / "10-01-00_1_bb1111.wav"
             sha1, bc1 = _write_test_wav(wav1_a, 1.0)
-            wav1_b = root_b / "10-01-00_2_clip1.wav"
+            wav1_b = root_b / "10-01-00_2_bb1111.wav"
             wav1_b.write_bytes(wav1_a.read_bytes())
-            (root_a / "10-01-00_1_clip1.json").write_text(
+            (root_a / "10-01-00_1_bb1111.json").write_text(
                 json.dumps({
                     "id": sid1, "recordingGroupID": gid,
                     "startedAt": 1796292010000, "endedAt": 1796292011000,
@@ -29617,7 +29617,7 @@ class RFAContextTests(unittest.TestCase):
                 }),
                 encoding="utf-8",
             )
-            (root_b / "10-01-00_2_clip1.json").write_text(
+            (root_b / "10-01-00_2_bb1111.json").write_text(
                 json.dumps({
                     "id": sid1, "recordingGroupID": gid,
                     "startedAt": 1796292010000, "endedAt": 1796292011000,
