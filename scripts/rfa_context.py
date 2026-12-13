@@ -1064,6 +1064,21 @@ def _parse_nonneg_int_sequence(value: Any) -> int | None:
     return None
 
 
+def _restricted_segment_id(data: Any) -> str | None:
+    """Only legacy records without a tier or explicitly shareable records may reach an Agent."""
+    if not isinstance(data, dict):
+        return None
+    sid = str(data.get("id") or "").strip().lower()
+    if not sid:
+        return None
+    for key in ("privacyTier", "privacy_tier"):
+        if key in data and (not isinstance(data[key], str) or data[key].lower() != "shareable"):
+            return sid
+    if any(key in data and data[key] is not False for key in ("localOnly", "local_only")):
+        return sid
+    return None
+
+
 def _parse_manifest_dict(
     data: dict[str, Any],
     *,
@@ -1084,7 +1099,7 @@ def _parse_manifest_dict(
     allowed_audio_roots: list[tuple[str, tuple[int, int] | None]] | None = None,
 ) -> SegmentRecord | None:
     seg_id = str(data.get("id") or "").strip().lower()
-    if not seg_id:
+    if not seg_id or _restricted_segment_id(data) is not None:
         return None
 
     started_ms = parse_timestamp_ms(data.get("startedAt"))
@@ -3927,6 +3942,7 @@ def discover_groups(
     fingerprint_cache: dict[tuple[str, str], str | None] | None = None,
 ) -> tuple[list[RecordingGroup], dict[str, Any]]:
     """Scan one or more sync directories read-only, deduplicate by (id, sha256), and group sessions."""
+    restricted_ids: set[str] = set()
     by_key: dict[tuple[str, str], SegmentRecord] = {}
     hashless_by_id: dict[str, list[tuple[tuple[str, str], SegmentRecord]]] = {}
     disc_fp_cache: dict[tuple[str, str], str | None] = fingerprint_cache if fingerprint_cache is not None else {}
@@ -4781,6 +4797,10 @@ def discover_groups(
                             )
                             zip_attributed_errors.append(str(path))
                         data = _read_bounded_zip_manifest_json(zf, manifest_name)
+                        restricted = _restricted_segment_id(data)
+                        if restricted is not None:
+                            restricted_ids.add(restricted)
+                            continue
                         seg = _parse_manifest_dict(
                             data,
                             manifest_path=path,
@@ -4954,6 +4974,9 @@ def discover_groups(
                         or (isinstance(data.get("id"), str) and bool(_UUID_STEM_RE.match(data["id"].strip())))
                     )
                 )
+                restricted = _restricted_segment_id(data)
+                if restricted is not None:
+                    restricted_ids.add(restricted)
                 if not isinstance(data, dict) or "startedAt" not in data or "id" not in data:
                     if (
                         is_named_manifest
@@ -5014,6 +5037,9 @@ def discover_groups(
                             case_insensitive=cand_ci,
                         )
                     )
+                if restricted is not None:
+                    # Register matching filenames above, but never read private transcript sidecars.
+                    continue
                 matched_tx_entries: list[Path] = []
                 matched_tx_stub_logicals: list[Path] = []
                 matched_tx_error_paths: list[str] = []
@@ -5338,6 +5364,12 @@ def discover_groups(
             roots_with_read_errors.add(norm_root)
         if root_saw_cloud_stub:
             roots_with_cloud_stubs.add(norm_root)
+
+    if restricted_ids:
+        # All delivery channels refer to the same physical segment. A stale shareable copy
+        # (even a different codec/hash) must not bring a withdrawn segment back into a group.
+        by_key = {k: seg for k, seg in by_key.items() if seg.segment_id.lower() not in restricted_ids}
+        stats["restricted_segments_excluded"] = len(restricted_ids)
 
     for link_path in skipped_dir_symlinks:
         target_ident = _file_identity(link_path)
@@ -15124,6 +15156,7 @@ def cmd_check(args: argparse.Namespace) -> int:
         "segments_with_pending_audio": pending_audio_segments,
         "segments_with_missing_audio": missing_audio_segments,
         "duplicates_merged": stats["duplicates_merged"],
+        "restricted_segments_excluded": stats.get("restricted_segments_excluded", 0),
         "icloud_pending_download_stubs": stats["icloud_pending_download_stubs"],
         "date_span": {
             "earliest": format_timestamp(groups[0].started_at_ms, groups[0].timezone_id) if groups else None,

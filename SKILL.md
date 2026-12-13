@@ -21,6 +21,7 @@ Consume personal voice recordings and rich context metadata from **Record for Ag
 
 ### 2. Full-Data Consumption & Original-Language Transcription
 - Consume **all** available data in scope: `.m4a`/`.caf` audio, existing transcripts (`transcript` field or `.txt`/`.json`), capture time + `timeZoneIdentifier`, capture `location`, user-starred highlight `markers` (always prioritize!), and 14-day Apple Health heart-rate/stress `biometrics` (use as emotional/arousal context only—never medical diagnosis).
+- Respect each recording's visibility across the selected roots. The CLI excludes local-only segments, unknown explicit privacy tiers and stale copies of a withheld segment. Check `restricted_segments_excluded` in `check`. Never fill a withheld gap from an old transcript cache, embedding or another source. Only use currently visible evidence in answers.
 - Group continuous recordings by `recordingGroup.id` (`recordingGroupID`, legacy fallback `sessionID`), order by `sequence`, and deduplicate cross-cloud copies strictly by `id` + `sha256`.
 - **Transcription priority**:
   1. Reuse existing on-device/local transcripts first.

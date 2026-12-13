@@ -125,4 +125,6 @@ python3 scripts/rfa_context.py export --dir "$RFA_DIR" --limit 3
 - 💬 **随手聊聊体验 / Discussions & Quick Feedback**：[GitHub Discussions](https://github.com/rawmemory/record-for-agent-skill/discussions) · [一句话快速反馈](https://github.com/rawmemory/record-for-agent-skill/issues/new?template=feedback.yml)
 - 📧 **邮件直联 / Direct Support**：[hi@rawmemory.app](mailto:hi@rawmemory.app) · [Raw Memory 官网](https://rawmemory.app) · [隐私政策](https://rawmemory.app/privacy)
 
+`check` 的 `restricted_segments_excluded` 仅报告本次扫描排除的片段数。任一已选目录把同一 ID 标为仅本机、未知隐私级别或不可共享时，该 ID 的所有副本都不会进入新发现的会话。旧版未携带级别的清单仍可读取。此检查不会清理另存的历史缓存或已交付的导出文件。
+
 > 🔒 **隐私提示**：反馈问题时请勿上传真实个人录音或云盘凭据；如需附带排查信息，可在 iPhone App「设置 → 日志与诊断」一键导出脱敏诊断信息。
