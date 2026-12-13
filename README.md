@@ -1,11 +1,27 @@
-# Record for Agent — Local Audio Skill (`Zero-API ASR + Dual-Factor Speaker Diarization`)
+<p align="center">
+  <a href="https://rawmemory.app">
+    <img src="assets/record-for-agent-skill-banner.png" alt="Record for Agent — Local Audio Skill (Raw Memory Family)" width="100%" />
+  </a>
+</p>
 
-[![Download on the App Store](https://img.shields.io/badge/App%20Store-Record%20for%20Agent%20(Free)-0D96F6?logo=apple&logoColor=white)](https://apps.apple.com/app/id6831018336)
-[![CI](https://github.com/rawmemory/record-for-agent-skill/actions/workflows/ci.yml/badge.svg)](https://github.com/rawmemory/record-for-agent-skill/actions/workflows/ci.yml)
-[![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
-[![Security & Trust Envelope](https://img.shields.io/badge/Security-SHA--256%20Verified%20%26%20Offline-blue.svg)](SECURITY.md)
+<h1 align="center">Record for Agent · Local Audio Skill</h1>
 
-[📱 App Store 下载 (Free)](https://apps.apple.com/app/id6831018336) · [中文](#中文说明) · [English](#english) · [安全边界 / Security](SECURITY.md) · [💬 反馈与 Bug 收集](#反馈与-bug-收集--feedback--bug-reports)
+<p align="center">
+  <strong>Zero-API offline transcription (SenseVoice-Small) &amp; dual-factor speaker diarization (3D-Speaker ONNX + LLM).</strong><br />
+  Official voice companion skill in the <a href="https://github.com/rawmemory">Raw Memory</a> ecosystem.
+</p>
+
+<p align="center">
+  <a href="https://apps.apple.com/app/id6831018336"><img src="https://img.shields.io/badge/App%20Store-Record%20for%20Agent%20(Free)-0D96F6?logo=apple&logoColor=white" alt="Download on the App Store" /></a>
+  <a href="https://github.com/rawmemory/record-for-agent-skill/actions/workflows/ci.yml"><img src="https://github.com/rawmemory/record-for-agent-skill/actions/workflows/ci.yml/badge.svg" alt="CI" /></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-brightgreen.svg" alt="License: MIT" /></a>
+  <a href="SECURITY.md"><img src="https://img.shields.io/badge/security-SHA--256%20Verified%20%26%20Offline-2563eb.svg" alt="Security" /></a>
+  <a href="https://rawmemory.app"><img src="https://img.shields.io/badge/ecosystem-Raw%20Memory-111111.svg" alt="Raw Memory" /></a>
+</p>
+
+<p align="center">
+  <a href="#english">English</a> · <a href="#中文说明">简体中文</a> · <a href="https://github.com/rawmemory">Raw Memory Org</a> · <a href="https://github.com/rawmemory/raw-memory">Raw Memory Core</a> · <a href="https://apps.apple.com/app/id6831018336">App Store (Free)</a> · <a href="SECURITY.md">Security</a> · <a href="#反馈与-bug-收集--feedback--bug-reports">Feedback</a>
+</p>
 
 > **Turn your Apple Watch into a private AI voice memory pipe — no \$159 hardware pendant, no monthly subscription, zero third-party relay servers.**
 > **把你的 Apple Watch 变成私人 AI 语音记忆入口——无需千元录音硬件挂件、免费无订阅、零第三方中转服务器。**
@@ -87,6 +103,16 @@ python3 scripts/rfa_context.py recluster --group <GROUP_ID_PREFIX> --num-speaker
 python3 scripts/rfa_context.py enroll --group <GROUP_ID_PREFIX> --speaker "Speaker A" --name "Me"
 python3 scripts/rfa_context.py export --dir "$RFA_DIR" --limit 3
 ```
+
+---
+
+## Raw Memory Ecosystem
+
+| Repository | Role | Description |
+| :--- | :---: | :--- |
+| **[rawmemory/record-for-agent-skill](https://github.com/rawmemory/record-for-agent-skill)** | Official Skill | Zero-API SenseVoice ASR + 3D-Speaker diarization for Apple Watch &amp; iPhone *(you are here)* |
+| **[rawmemory/raw-memory](https://github.com/rawmemory/raw-memory)** | Core + App | Local-first personal memory engine, `Raw Memory.app`, CLI/MCP &amp; Touch ID Vault |
+| **[rawmemory/awesome-personal-context](https://github.com/rawmemory/awesome-personal-context)** | Open Research | Strictly curated, human-reviewed catalog of 73+ pure Personal Context systems |
 
 ---
 
