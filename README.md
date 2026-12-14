@@ -1,6 +1,10 @@
 <p align="center">
   <a href="https://rawmemory.app">
-    <img src="assets/record-for-agent-skill-banner.png" alt="Record for Agent — Local Audio Skill (Raw Memory Family)" width="100%" />
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="assets/record-for-agent-skill-banner-dark.png" />
+      <source media="(prefers-color-scheme: light)" srcset="assets/record-for-agent-skill-banner-light.png" />
+      <img src="assets/record-for-agent-skill-banner.png" alt="Record for Agent — Local Audio Skill (Raw Memory Family)" width="100%" />
+    </picture>
   </a>
 </p>
 
